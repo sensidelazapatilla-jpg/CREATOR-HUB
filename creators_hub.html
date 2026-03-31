@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creators Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes glow {
+      0% { box-shadow: 0 0 10px #facc15; }
+      50% { box-shadow: 0 0 25px #facc15; }
+      100% { box-shadow: 0 0 10px #facc15; }
+    }
+    .glow:hover {
+      animation: glow 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+<header class="flex justify-between items-center p-6 bg-gray-800 shadow-lg">
+  <h1 class="text-2xl font-bold tracking-wide">⚡ Creators Hub</h1>
+  <nav class="space-x-6">
+    <a href="#" class="hover:text-yellow-400">Inicio</a>
+    <a href="#" class="hover:text-yellow-400">Programas</a>
+    <a href="#" class="hover:text-yellow-400">Comunidad</a>
+    <button onclick="openLogin()" class="bg-indigo-600 px-4 py-2 rounded-xl hover:scale-105 transition">Login</button>
+  </nav>
+</header>
+
+<section class="text-center py-24 px-6 bg-gradient-to-r from-purple-600 via-pink-600 to-red-500">
+  <h2 class="text-6xl font-extrabold mb-6 animate-pulse">Conviértete en Creador</h2>
+  <p class="text-lg mb-8">Únete a nuestra comunidad y crea contenido increíble.</p>
+  <button class="bg-yellow-400 text-black px-8 py-4 rounded-2xl font-bold glow transition">Aplicar ahora</button>
+</section>
+
+<section class="py-16 px-8 grid md:grid-cols-3 gap-8">
+  <div class="bg-gray-800 p-6 rounded-2xl shadow-lg transform hover:-translate-y-2 hover:scale-105 transition duration-300">
+    <h3 class="text-xl font-bold mb-3">🚀 Crecimiento</h3>
+    <p>Haz crecer tu audiencia con herramientas pro.</p>
+  </div>
+  <div class="bg-gray-800 p-6 rounded-2xl shadow-lg transform hover:-translate-y-2 hover:scale-105 transition duration-300">
+    <h3 class="text-xl font-bold mb-3">💎 Recompensas</h3>
+    <p>Gana premios exclusivos por tu contenido.</p>
+  </div>
+  <div class="bg-gray-800 p-6 rounded-2xl shadow-lg transform hover:-translate-y-2 hover:scale-105 transition duration-300">
+    <h3 class="text-xl font-bold mb-3">🎮 Comunidad</h3>
+    <p>Conecta con otros creadores gamers.</p>
+  </div>
+</section>
+
+<section class="text-center py-10">
+  <button onclick="openAdmin()" class="bg-red-600 px-6 py-3 rounded-xl hover:scale-105 transition">🔒 Admin</button>
+</section>
+
+<div id="adminModal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center">
+  <div class="bg-gray-800 p-8 rounded-2xl text-center w-80">
+    <h2 class="text-2xl font-bold mb-4">Acceso Admin</h2>
+    <input id="adminPass" type="password" placeholder="Contraseña" class="w-full p-2 rounded mb-4 text-black">
+    <button onclick="checkAdmin()" class="bg-green-500 w-full py-2 rounded-xl">Entrar</button>
+    <button onclick="closeAdmin()" class="text-gray-400 mt-2">Cancelar</button>
+  </div>
+</div>
+
+<div id="loginModal" class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center">
+  <div class="bg-gray-800 p-8 rounded-2xl text-center w-80">
+    <h2 class="text-2xl font-bold mb-4">Iniciar sesión</h2>
+    <button onclick="loginDiscord()" class="bg-indigo-500 w-full py-3 rounded-xl mb-3 hover:scale-105 transition">🔗 Conectar con Discord</button>
+    <button onclick="closeLogin()" class="text-gray-400 mt-2">Cancelar</button>
+  </div>
+</div>
+
+<footer class="bg-gray-800 text-center p-6 mt-10">
+  <p>© 2026 Creators Hub - Estilo gaming</p>
+</footer>
+
+<script>
+function openLogin() {
+  document.getElementById('loginModal').classList.remove('hidden');
+}
+function closeLogin() {
+  document.getElementById('loginModal').classList.add('hidden');
+}
+function loginDiscord() {
+  const CLIENT_ID = "TU_CLIENT_ID";
+  const REDIRECT_URI = encodeURIComponent(window.location.origin);
+  const url = `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&redirect_uri=${REDIRECT_URI}&response_type=token&amp;scope=identify`;
+  window.location.href = url;
+}
+
+function getHashParams() {
+  const hash = window.location.hash.substring(1);
+  return new URLSearchParams(hash);
+}
+async function fetchUser(token) {
+  const res = await fetch("https://discord.com/api/users/@me", {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  return await res.json();
+}
+async function handleLogin() {
+  const params = getHashParams();
+  const token = params.get("access_token");
+  if (token) {
+    const user = await fetchUser(token);
+    localStorage.setItem("user", JSON.stringify(user));
+    alert("Logueado como " + user.username);
+    window.location.hash = "";
+  }
+}
+function loadUser() {
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (user && !document.getElementById("userBox")) {
+    const header = document.querySelector("header");
+    const div = document.createElement("div");
+    div.id = "userBox";
+    div.className = "flex items-center gap-2 ml-4";
+    div.innerHTML = `
+      <img src="https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png" class="w-8 h-8 rounded-full">
+      <span>👤 ${user.username}</span>
+      <button onclick="logout()" class="ml-2 text-sm text-red-400">Salir</button>
+    `;
+    header.appendChild(div);
+  }
+}
+function logout() {
+  localStorage.removeItem("user");
+  location.reload();
+}
+
+function openAdmin() {
+  document.getElementById('adminModal').classList.remove('hidden');
+}
+function closeAdmin() {
+  document.getElementById('adminModal').classList.add('hidden');
+}
+function checkAdmin() {
+  const pass = document.getElementById('adminPass').value;
+  if(pass === "20520142"){
+    alert("Bienvenido Admin 🔥");
+  } else {
+    alert("Contraseña incorrecta");
+  }
+}
+
+window.onload = () => {
+  handleLogin();
+  loadUser();
+};
+</script>
+
+</body>
+</html>
